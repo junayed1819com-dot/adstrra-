@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adsterra Pro - Auto Save & Loop</title>
+    <style>
+        body {
+            background-color: #000;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* সেটআপ স্ক্রিন */
+        #setup-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: radial-gradient(circle, #1a1a1a, #000);
+        }
+
+        .input-card {
+            background: #111;
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            box-shadow: 0 0 30px rgba(0, 194, 255, 0.2);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #1a1a1a;
+            color: #00ff00;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #f472b6, #3b82f6);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        /* নতুন টেলিগ্রাম বাটন স্টাইল */
+        .tg-join-btn {
+            display: block;
+            background: #0088cc;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 15px;
+            margin-top: 15px;
+            transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .tg-join-btn:hover {
+            background: #00aaff;
+            transform: scale(1.02);
+        }
+
+        /* অ্যাড স্ক্রিন */
+        #ad-screen { display: none; }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            height: 100vh;
+            width: 100vw;
+            gap: 5px;
+            background-color: #222;
+        }
+
+        iframe { width: 100%; height: 100%; border: none; background: #fff; }
+
+        /* বাটন ও টাইমার */
+        .nav-button {
+            position: fixed;
+            top: 15px;
+            padding: 10px 20px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            z-index: 10000;
+            animation: glow 2s infinite alternate;
+        }
+        .trick-btn { left: 15px; background: #e73c7e; }
+        .dev-btn { right: 15px; background: #23a6d5; }
+
+        #timer-box {
+            position: fixed;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: #00ff00;
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid #00ff00;
+            z-index: 10000;
+        }
+
+        @keyframes glow { from { box-shadow: 0 0 5px #fff; } to { box-shadow: 0 0 15px #fff; } }
+
+        @media (max-width: 600px) {
+            .grid-container { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); }
+            .nav-button { padding: 8px 12px; font-size: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="setup-screen">
+        <div class="input-card">
+            <h2 style="color: #00c2ff;">Setup Ads</h2>
+            <input type="text" id="m_link1" placeholder="Paste Direct Link 2">
+            <input type="text" id="m_link2" placeholder="Paste Direct Link 3">
+            
+            <button class="start-btn" onclick="initiate()">START SYSTEM</button>
+            
+            <a href="https://t.me/Online_Income_sourcee" target="_blank" class="tg-join-btn">
+                Join Telegram Income Group
+            </a>
+
+            <button style="margin-top:20px; background:none; border:none; color:#555; cursor:pointer; font-size:11px;" onclick="clearSaved()">Clear Saved Links</button>
+        </div>
+    </div>
+
+    <div id="ad-screen">
+        <a href="https://t.me/Online_Income_sourcee" target="_blank" class="nav-button trick-btn">Income Trick Group</a>
+        <a href="https://t.me/rifat_developer" target="_blank" class="nav-button dev-btn">Developer Contact</a>
+        <div id="timer-box">Auto Refreshing in: <span id="seconds">30</span>s</div>
+
+        <script src="https://planetsrecipe.com/f5/2e/60/f52e603c68e6e01cac72d54c5068a32b.js"></script>
+
+        <div class="grid-container" id="ad-grid"></div>
+    </div>
+
+    <script>
+        const fixedLink = "https://planetsrecipe.com/xtz4mhb1?key=aa5f104bf5cf2d10016c7688a972aaf2";
+        let countdownValue = 30;
+
+        window.onload = function() {
+            const s1 = localStorage.getItem('link2');
+            const s2 = localStorage.getItem('link3');
+            if(s1 && s2) {
+                document.getElementById('m_link1').value = s1;
+                document.getElementById('m_link2').value = s2;
+            }
+        };
+
+        function initiate() {
+            const link2 = document.getElementById('m_link1').value;
+            const link3 = document.getElementById('m_link2').value;
+
+            if(!link2 || !link3) {
+                alert("দয়া করে দুটি লিঙ্কই দিন!");
+                return;
+            }
+
+            localStorage.setItem('link2', link2);
+            localStorage.setItem('link3', link3);
+            startAds(link2, link3);
+        }
+
+        function startAds(l2, l3) {
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('ad-screen').style.display = 'block';
+
+            const grid = document.getElementById('ad-grid');
+            const urls = [fixedLink, l2, l3, fixedLink, l2, l3];
+
+            urls.forEach(url => {
+                const ifr = document.createElement('iframe');
+                ifr.src = url;
+                grid.appendChild(ifr);
+            });
+
+            setInterval(() => {
+                countdownValue--;
+                document.getElementById('seconds').innerText = countdownValue;
+
+                if(countdownValue <= 0) {
+                    countdownValue = 30;
+                    const frames = document.querySelectorAll('iframe');
+                    frames.forEach(f => {
+                        f.src = f.src;
+                    });
+                }
+            }, 1000);
+        }
+
+        function clearSaved() {
+            localStorage.clear();
+            location.reload();
+        }
+    </script>
+
+</body>
+</html>
